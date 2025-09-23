@@ -70,6 +70,19 @@ to be small without being constraining. Instructions are being added as needed.
   behavior of languages like C
 - `cmp` *does* allow `imm/imm` comparison
 
+### Bit Operation Instructions
+
+| Mnemonic | Operands       | Operation          |
+| -------- | -------------- | ------------------ |
+| `clz`    | `reg, reg/imm` | `rd = CLZ(rs/imm)` |
+| `ctz`    | `reg, reg/imm` | `rd = CTZ(rs/imm)` |
+| `cnt`    | `reg, reg/imm` | `rd = CNT(rs/imm)` |
+
+#### Notes
+
+- If the second operand to `clz` or `ctz` is `0`, the result is the register
+  width, i.e., `32`.
+
 ### Control Flow Instructions
 
 | Mnemonic | Operands | Operation                     |
@@ -86,8 +99,8 @@ to be small without being constraining. Instructions are being added as needed.
 | `bhi`    | `label`  | `if (cc & CC_HI) pc = &label` |
 | `bls`    | `label`  | `if (cc & CC_LS) pc = &label` |
 | `blo`    | `label`  | `if (cc & CC_LO) pc = &label` |
-| `br`     | `(reg)`  | `pc = *rs`                  |
-| `blr`    | `(reg)`  | `lr = pc; pc = *rs`         |
+| `br`     | `(reg)`  | `pc = *rs`                    |
+| `blr`    | `(reg)`  | `lr = pc; pc = *rs`           |
 | `ret`    |          | `pc = lr`                     |
 | `halt`   |          | `halt successfully`           |
 
