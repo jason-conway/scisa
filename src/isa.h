@@ -36,6 +36,12 @@
     lsrrr,      \
     asrri,      \
     asrrr,      \
+    clzri,      \
+    clzrr,      \
+    ctzri,      \
+    ctzrr,      \
+    cntri,      \
+    cntrr,      \
     movneri,    \
     movnerr,    \
     moveqri,    \
@@ -130,6 +136,9 @@
     lsl,    \
     lsr,    \
     asr,    \
+    clz,    \
+    ctz,    \
+    cnt,    \
     movne,  \
     moveq,  \
     movge,  \

@@ -320,6 +320,30 @@ result_t execute(scoff_t obj, arena_t arena)
                 regs[w->reg[0]] >>= ((uint32_t)regs[w->reg[1]] & 0x1f);
                 break;
 #pragma endregion
+#pragma region CLZ
+            case op_clzri:
+                regs[w->reg[0]] = __builtin_clz((uint32_t)w->operand.imm[1]);
+                break;
+            case op_clzrr:
+                regs[w->reg[0]] = __builtin_clz((uint32_t)regs[w->reg[1]]);
+                break;
+#pragma endregion
+#pragma region CTZ
+            case op_ctzri:
+                regs[w->reg[0]] = __builtin_ctz((uint32_t)w->operand.imm[1]);
+                break;
+            case op_ctzrr:
+                regs[w->reg[0]] = __builtin_ctz((uint32_t)regs[w->reg[1]]);
+                break;
+#pragma endregion
+#pragma region CNT
+            case op_cntri:
+                regs[w->reg[0]] = __builtin_popcount((uint32_t)w->operand.imm[1]);
+                break;
+            case op_cntrr:
+                regs[w->reg[0]] = __builtin_popcount((uint32_t)regs[w->reg[1]]);
+                break;
+#pragma endregion
 #pragma region MOVNE
             case op_movneri:
                 if (regs[cc] & CC_NE) {
@@ -442,22 +466,18 @@ result_t execute(scoff_t obj, arena_t arena)
 #pragma endregion
 #pragma region OUT
             case op_outri:
-                // xhexdump(map_addr(&obj, regs[w->reg[0]]), w->operand.imm[1]);
                 print_str(&r.out, str_from(map_addr(&obj, regs[w->reg[0]]), w->operand.imm[1]));
                 break;
             case op_outrr:
-                // xhexdump(map_addr(&obj, regs[w->reg[0]]), regs[w->reg[1]]);
                 print_str(&r.out, str_from(map_addr(&obj, regs[w->reg[0]]), regs[w->reg[1]]));
                 break;
 #pragma endregion
 #pragma region IN
             case op_inri:
                 os_read(STDIN_FILENO, map_addr(&obj, regs[w->reg[0]]), w->operand.imm[1]);
-                // xhexdump(map_addr(&obj, regs[w->reg[0]]), w->operand.imm[1]);
                 break;
             case op_inrr:
                 regs[w->reg[1]] = os_read(STDIN_FILENO, map_addr(&obj, regs[w->reg[0]]), regs[w->reg[1]]);
-                // xhexdump(map_addr(&obj, regs[w->reg[0]]), regs[w->reg[1]]);
                 break;
 #pragma endregion
 #pragma region LDSB

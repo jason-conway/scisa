@@ -373,6 +373,9 @@ static insn_t *parse_instruction(arena_t *a, mnemonic_t m, str_t *src)
         case m_lsl:
         case m_lsr:
         case m_asr:
+        case m_clz:
+        case m_ctz:
+        case m_cnt:
         case m_movne:
         case m_moveq:
         case m_movge:
@@ -976,6 +979,9 @@ static scir_t *assemble_code(ast_t *ast, arena_t *arena)
             case op_lslri:
             case op_lsrri:
             case op_asrri:
+            case op_clzri:
+            case op_ctzri:
+            case op_cntri:
             case op_movneri:
             case op_moveqri:
             case op_movgeri:
@@ -1006,6 +1012,9 @@ static scir_t *assemble_code(ast_t *ast, arena_t *arena)
             case op_lslrr:
             case op_lsrrr:
             case op_asrrr:
+            case op_clzrr:
+            case op_ctzrr:
+            case op_cntrr:
             case op_movnerr:
             case op_moveqrr:
             case op_movgerr:
