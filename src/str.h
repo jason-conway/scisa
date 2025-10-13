@@ -94,3 +94,17 @@ splitstr_t str_chop(str_t s);
 
 // Decode any escape characters in-place
 str_t str_quoted_span(uint8_t *head, uint8_t *tail);
+
+// Copy `src` to `dst`
+// Up to the caller to ensure `dst` has the capacity for `src.len` bytes
+str_t str_copy(str_t *dst, str_t src);
+
+// Create a string from [&s.data[i], s.len - i)
+str_t str_substring(str_t s, ptrdiff_t i);
+
+// Convert `s` to a floating point number.
+// Returns true on success.
+bool str_f32(float *f, str_t s);
+
+// Convert a floating point value `f` to string
+str_t f32_str(float f);

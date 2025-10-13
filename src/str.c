@@ -54,6 +54,7 @@ uint64_t str_hash(str_t s)
 
 int32_t from_hex(uint8_t c)
 {
+    // clang-format off
     static uint8_t vals[256] = {
         ['0'] = 0x01, ['1'] = 0x02,
         ['2'] = 0x03, ['3'] = 0x04,
@@ -67,6 +68,7 @@ int32_t from_hex(uint8_t c)
         ['c'] = 0x0d, ['d'] = 0x0e,
         ['e'] = 0x0f, ['f'] = 0x10,
     };
+    // clang-format on
     return vals[c] - 1;
 }
 
@@ -259,7 +261,8 @@ splitstr_t str_chop(str_t s)
         r.head = str_slice(s, 0, s.len - 2);
         r.tail = str_slice(s, s.len - 2, s.len);
         return r;
-    } else if (str_has_suffix(s, S("\n"))) {
+    }
+    else if (str_has_suffix(s, S("\n"))) {
         r.ok = true;
         r.head = str_slice(s, 0, s.len - 1);
         r.tail = str_slice(s, s.len - 1, s.len);
@@ -307,4 +310,129 @@ str_t str_quoted_span(uint8_t *head, uint8_t *tail)
     }
 
     return str_from(head, j);
+}
+
+str_t str_substring(str_t s, ptrdiff_t i)
+{
+    if (i) {
+        s.data += i;
+        s.len -= i;
+    }
+    return s;
+}
+
+static double ex10(int32_t e)
+{
+    double y = 1.0;
+    double x = e < 0 ? 0.1 : e > 0 ? 10.0 : 1.0;
+    int32_t n = e < 0 ? e : -e;
+    for (; n < -1; n /= 2) {
+        y *= n % 2 ? x : 1.0;
+        x *= x;
+    }
+    return x * y;
+}
+
+bool str_f32(float *f, str_t s)
+{
+    double r = 0.0;
+    double sign = 1.0;
+    double exp = 0.0;
+    int32_t i = 0;
+    for (int64_t j = 0; j < s.len; j++) {
+        switch (s.data[j]) {
+            case '+':
+                break;
+            case '-':
+                sign = -1.0;
+                break;
+            case '.':
+                exp = 1.0;
+                break;
+            case 'E':
+            case 'e':
+                exp = exp ? exp : 1.0;
+                if (str_i32(&i, str_substring(s, j + 1))) {
+                    exp *= ex10(i);
+                }
+                else {
+                    return false;
+                }
+                j = s.len;
+                break;
+            default:
+                r = 10.0 * r + (s.data[j] - '0');
+                exp *= 0.1;
+        }
+    }
+
+    *f = (float)(sign * r * (exp ? exp : 1.0));
+    return true;
+}
+
+str_t str_copy(str_t *dst, str_t src)
+{
+    for (int64_t i = 0; i < src.len; i++) {
+        dst->data[dst->len++] = src.data[i];
+    }
+    return *dst;
+}
+
+static str_t _f32_str(float f)
+{
+    static uint8_t data[22] = { 0 };
+    uint8_t *end = &data[countof(data)];
+    uint8_t *c = &data[0];
+
+    bool sign = false;
+    if (f < 0.0f) {
+        *c++ = '-';
+        f = -f;
+        sign = true;
+    }
+
+    uint32_t i = (uint32_t)f;
+    f -= i;
+
+    str_t s = str_from(c, sign);
+    str_copy(&s, i32_str(i));
+    c = &s.data[s.len];
+    *c++ = '.';
+
+    for (int32_t prec = 8; prec > 0 && c < end; prec--) {
+        f *= 10.0;
+        uint32_t d = (uint32_t)f;
+        *c++ = d + '0';
+        f -= d;
+    }
+
+    return str_span(data, c);
+}
+
+str_t f32_str(float f)
+{
+    union f32i {
+        float f;
+        uint32_t i;
+    } fi = { .f = f };
+
+    static uint8_t data[6] = { 0 };
+    str_t s = str_from(data, countof(data));
+
+    if (((fi.i >> 23) & 0xff) == 0xff) {
+        if (!(fi.i & 0x7fffff)) {
+            if ((fi.i >> 0x1f) & 0x1) {
+                return str_copy(&s, S("-inf"));
+            }
+            else {
+                return str_copy(&s, S("inf"));
+            }
+        }
+        else {
+            return str_copy(&s, S("nan"));
+        }
+        return str_copy(&s, S("err"));
+    }
+
+    return _f32_str(f);
 }
