@@ -100,7 +100,7 @@ str_t str_quoted_span(uint8_t *head, uint8_t *tail);
 str_t str_copy(str_t *dst, str_t src);
 
 // Create a string from [&s.data[i], s.len - i)
-str_t str_substring(str_t s, ptrdiff_t i);
+str_t str_substr(str_t s, ptrdiff_t i);
 
 // Convert `s` to a floating point number.
 // Returns true on success.

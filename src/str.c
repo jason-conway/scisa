@@ -312,7 +312,7 @@ str_t str_quoted_span(uint8_t *head, uint8_t *tail)
     return str_from(head, j);
 }
 
-str_t str_substring(str_t s, ptrdiff_t i)
+str_t str_substr(str_t s, ptrdiff_t i)
 {
     if (i) {
         s.data += i;
@@ -352,7 +352,7 @@ bool str_f32(float *f, str_t s)
             case 'E':
             case 'e':
                 exp = exp ? exp : 1.0;
-                if (str_i32(&i, str_substring(s, j + 1))) {
+                if (str_i32(&i, str_substr(s, j + 1))) {
                     exp *= ex10(i);
                 }
                 else {
