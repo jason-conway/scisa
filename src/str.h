@@ -49,28 +49,37 @@ bool str_i32(int32_t *d, str_t s);
 // Convert an integer `d` to string
 str_t i32_str(int32_t d);
 
-// Check for `c` in (' ', '\t', '\r')
+// Check for `c` in (` `, `\t`, `\r`)
 bool is_whitespace(uint8_t c);
 
-// Check for `c` in '0'..'9'
+// Check for `c` in `0..9`
 bool is_digit(uint8_t c);
 
-// Check for `c` in 'A'..'Z'
+// Check for `c` in (`e`, `E`, `.`)
+bool is_float_syntax(uint8_t c);
+
+// Check for `c` in (`e`, `E`)
+bool is_fp_exp(uint8_t c);
+
+// Check for `c` in (`+`, `-`)
+bool is_sign(uint8_t c);
+
+// Check for `c` in `A..Z`
 bool is_upper(uint8_t c);
 
-// Convert `c` to uppercase if it's in 'a'..'z'
+// Convert `c` to uppercase if it's in `a..z`
 uint8_t to_upper(uint8_t c);
 
-// Check for `c` in 'a'..'z'
+// Check for `c` in `a..z`
 bool is_lower(uint8_t c);
 
-// Convert `c` to lowercase if it's in 'A'..'Z'
+// Convert `c` to lowercase if it's in `A..Z`
 uint8_t to_lower(uint8_t c);
 
 // Convert `s` to lowercase
 str_t str_lower(str_t s);
 
-// Check for `c` in 'A'..'Z' or 'a'..'z'
+// Check for `c` in `A..Z` or `a..z`
 bool is_letter(uint8_t c);
 
 bool is_identifier(uint8_t c);
@@ -85,7 +94,7 @@ bool str_has_prefix(str_t s, str_t prefix);
 // Check if `s` ends with `suffix`
 bool str_has_suffix(str_t s, str_t suffix);
 
-// Check if `c` in '0'..'9', 'a'..'f', 'A'..'F'
+// Check if `c` in `0..9`, `a..f`, `A..F`
 bool is_hex(uint8_t c);
 
 int32_t from_hex(uint8_t c);

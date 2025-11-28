@@ -188,7 +188,7 @@ static token_t lex(str_t s)
         return r;
     }
 
-    if (*c == '-' || *c == '+') {
+    if (is_sign(*c)) {
         if (str_has_prefix(str_span(&c[1], end), S("0x"))) {
             for (c += 3; c < end && is_hex(*c); c++);
             r.data = str_span(c, end);
@@ -196,17 +196,35 @@ static token_t lex(str_t s)
             if (r.token.len < 4) {
                 return r;
             }
+            r.type = tok_integer;
+            return r;
         }
         else {
             for (c++; c < end && is_digit(*c); c++);
+            if (c < end && is_float_syntax(*c)) {
+                if (*c == '.') {
+                    for (c++; c < end && is_digit(*c); c++);
+                }
+                if (c < end && is_fp_exp(*c)) {
+                    c++;
+                    if (c < end && is_sign(*c)) {
+                        c++;
+                    }
+                    for (; c < end && is_digit(*c); c++);
+                }
+                r.data = str_span(c, end);
+                r.token = str_span(start, c);
+                r.type = tok_float;
+                return r;
+            }
             r.data = str_span(c, end);
             r.token = str_span(start, c);
             if (r.token.len < 2) {
                 return r;
             }
+            r.type = tok_integer;
+            return r;
         }
-        r.type = tok_integer;
-        return r;
     }
 
     if (str_has_prefix(s, S("0x"))) {
@@ -219,6 +237,22 @@ static token_t lex(str_t s)
 
     if (is_digit(*c)) {
         for (c++; c < end && is_digit(*c); c++);
+        if (c < end && is_float_syntax(*c)) {
+            if (*c == '.') {
+                for (c++; c < end && is_digit(*c); c++);
+            }
+            if (c < end && is_fp_exp(*c)) {
+                c++;
+                if (c < end && is_sign(*c)) {
+                    c++;
+                }
+                for (; c < end && is_digit(*c); c++);
+            }
+            r.data = str_span(c, end);
+            r.token = str_span(start, c);
+            r.type = tok_float;
+            return r;
+        }
         r.data = str_span(c, end);
         r.token = str_span(start, c);
         r.type = tok_integer;
@@ -802,6 +836,7 @@ static ast_t parse(str_t src, arena_t *heap, arena_t stack)
             case tok_comma:
             case tok_colon:
             case tok_integer:
+            case tok_float:
             case tok_register:
             case tok_string:
             case tok_lparen:

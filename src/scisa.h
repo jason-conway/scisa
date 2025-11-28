@@ -70,6 +70,7 @@ typedef struct token_t {
         tok_lparen,
         tok_rparen,
         tok_integer,
+        tok_float,
         tok_string,
         tok_register,
         tok_identifier,

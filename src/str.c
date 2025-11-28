@@ -152,6 +152,21 @@ bool is_digit(uint8_t c)
     return c >= '0' && c <= '9';
 }
 
+bool is_sign(uint8_t c)
+{
+    return c == '+' || c == '-';
+}
+
+bool is_fp_exp(uint8_t c)
+{
+    return c == 'e' || c == 'E';
+}
+
+bool is_float_syntax(uint8_t c)
+{
+    return c == '.' || is_fp_exp(c);
+}
+
 bool is_upper(uint8_t c)
 {
     return c >= 'A' && c <= 'Z';
